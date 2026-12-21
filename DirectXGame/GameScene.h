@@ -6,20 +6,20 @@
 #include "Particle.h"
 #include "player.h"
 #include "title.h"
-
+#include "Scene.h"
 #include <vector>
 
 // ゲームシーン
-class GameScene {
+class GameScene : public Scene {
 public:
 	// コンストラクタ
 	GameScene();
 
 	// デストラクタ
-	~GameScene();
+	~GameScene() override;
 
 	// 初期化
-	void Initialize();
+	void Initialize() override;
 
 	// プレイヤー死亡判定
 	bool IsPlayerDead() const;
@@ -28,10 +28,10 @@ public:
 	bool IsExplosionFinished() const;
 
 	// 更新
-	void Update();
+	void Update() override;
 
 	// 描画
-	void Draw();
+	void Draw() override;
 
 private:
 	// 敵生成

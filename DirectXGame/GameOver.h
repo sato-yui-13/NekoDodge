@@ -1,28 +1,32 @@
 #pragma once
 #include "KamataEngine.h"
+#include "Scene.h"
 // ゲームシーン
-class GameOver {
+class GameOver: public Scene {
 public:
 	GameOver();
-	~GameOver();
+	~GameOver() override;
 
 	// 初期化
-	void Initialize();
+	void Initialize() override;
 
-	//選択
-	void SelectMenu();
+	
 
 	//決定
 	int ConfirmSelection();
 
-	int GetSelectIndex() { return selectIndex_; }
+	int GetSelectIndex() const { return selectIndex_; }
 	// 更新
-	void Update();
+	void Update() override;
 
 	// 描画
-	void Draw();
+	void Draw() override;
 
 private:
+
+	// 選択
+	void SelectMenu();
+
 	//========= カメラ ===========
 	KamataEngine::Camera* camera_ = nullptr;
 

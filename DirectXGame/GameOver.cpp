@@ -4,7 +4,23 @@
 using namespace KamataEngine;
 GameOver::GameOver() {}
 
-GameOver::~GameOver() {}
+GameOver::~GameOver() {
+
+	delete backgroundModel_;
+	backgroundModel_ = nullptr;
+
+	delete gOModel_;
+	gOModel_ = nullptr;
+
+	delete reStartModel_;
+	reStartModel_ = nullptr;
+
+	delete titleModel_;
+	titleModel_ = nullptr;
+
+	delete camera_;
+	camera_ = nullptr;
+}
 
 void GameOver::Initialize() {
 	//============= 背景 ============

@@ -1,19 +1,20 @@
 #pragma once
 #include "KamataEngine.h"
+#include "Scene.h"
 // ゲームシーン
-class GameClear {
+class GameClear : public Scene {
 public:
 	GameClear();
-	~GameClear();
+	~GameClear() override;
 
 	// 初期化
-	void Initialize();
+	void Initialize() override;
 
 	// 更新
-	void Update();
+	void Update() override;
 
 	// 描画
-	void Draw();
+	void Draw() override;
 
 private:
 	// 背景

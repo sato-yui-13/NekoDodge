@@ -4,7 +4,19 @@
 #include <string>
 using namespace KamataEngine;
 
-player::~player() {}
+player::~player() {
+
+	// プレイヤー弾の解放
+	for (PlayerBullet* bullet : playerBullets_) {
+		delete bullet;
+	}
+
+	playerBullets_.clear();
+
+	// 弾モデルの解放
+	delete playerBulletModel_;
+	playerBulletModel_ = nullptr;
+}
 
 void player::Initialize(KamataEngine::Model* playerModel, KamataEngine::Camera* camera) {
 	camera_ = camera;
@@ -27,46 +39,44 @@ void player::Initialize(KamataEngine::Model* playerModel, KamataEngine::Camera* 
 }
 
 void player::InputMove() {
+	auto* input = Input::GetInstance();
+
+	constexpr float kSlowMoveScale = 0.4f;
+	const float moveScale = input->PushKey(DIK_LSHIFT) ? kSlowMoveScale : 1.0f;
 
 	// 左右
-	if (Input::GetInstance()->PushKey(DIK_D)) {
-		playerWt_.translation_.x += velocity_.x;
+	if (input->PushKey(DIK_D)) {
+		playerWt_.translation_.x += velocity_.x * moveScale;
 
-		// 向き
 		playerWt_.rotation_.z = 1.0f;
 		direction_.x = 1.0f;
 		direction_.y = 0.0f;
 	}
 
-	if (Input::GetInstance()->PushKey(DIK_A)) {
-		playerWt_.translation_.x -= velocity_.x;
+	if (input->PushKey(DIK_A)) {
+		playerWt_.translation_.x -= velocity_.x * moveScale;
 
-		// 向き
 		playerWt_.rotation_.z = -1.0f;
 		direction_.x = -1.0f;
 		direction_.y = 0.0f;
 	}
 
 	// 前後
-	if (Input::GetInstance()->PushKey(DIK_W)) {
-		playerWt_.translation_.y += velocity_.y;
+	if (input->PushKey(DIK_W)) {
+		playerWt_.translation_.y += velocity_.y * moveScale;
 
-		// 向き
 		playerWt_.rotation_.z = -1.0f;
 		direction_.x = 0.0f;
 		direction_.y = 1.0f;
 	}
 
-	if (Input::GetInstance()->PushKey(DIK_S)) {
-		playerWt_.translation_.y -= velocity_.y;
+	if (input->PushKey(DIK_S)) {
+		playerWt_.translation_.y -= velocity_.y * moveScale;
 
-		// 向き
 		playerWt_.rotation_.z = -1.0f;
 		direction_.x = 0.0f;
 		direction_.y = -1.0f;
 	}
-
-	// playerWt_.UpdateMatrix();
 }
 
 void player::Attack() {
@@ -112,6 +122,8 @@ void player::UpdateEntrance() {
 	playerWt_.translation_.y = y;
 }
 
+
+
 #pragma region CheckTutorialInput
 // void player::CheckTutorialInput() {
 
@@ -143,7 +155,7 @@ void player::TakeDamage() {
 	blinkTimer_ = 0.0f;
 	isVisible_ = true;
 }
-bool player::IsDead() { return hp_ <= 0; }
+bool player::IsDead() const { return hp_ <= 0; }
 void player::SetTargetPosition(KamataEngine::Vector3 position) { targetPosition_ = position; }
 void player::Update() {
 	// 被弾時の点滅

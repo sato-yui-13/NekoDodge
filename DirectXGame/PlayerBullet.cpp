@@ -14,8 +14,7 @@ void PlayerBullet::Initialize(KamataEngine::Model* playerBollModel, KamataEngine
 	playerBollWt_.UpdateMatrix();
 }
 
-KamataEngine::Vector3 PlayerBullet::GetPosition() { return playerBollWt_.translation_; }
-
+KamataEngine::Vector3 PlayerBullet::GetPosition() const { return playerBollWt_.translation_; }
 void PlayerBullet::Update() { 
 	//移動
 	playerBollWt_.translation_.x += direction_.x * speed_;

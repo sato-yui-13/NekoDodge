@@ -10,6 +10,7 @@ using namespace KamataEngine;
 TitleScene::TitleScene() { camera_ = nullptr; }
 
 TitleScene::~TitleScene() {
+
 	delete title_;
 	title_ = nullptr;
 
@@ -21,6 +22,22 @@ TitleScene::~TitleScene() {
 
 	delete camera_;
 	camera_ = nullptr;
+
+	// モデルの解放
+	delete titleModel_;
+	titleModel_ = nullptr;
+
+	delete spaceModel_;
+	spaceModel_ = nullptr;
+
+	delete screenModel_;
+	screenModel_ = nullptr;
+
+	delete flourModel_[0];
+	flourModel_[0] = nullptr;
+
+	delete colorfulModel_[0];
+	colorfulModel_[0] = nullptr;
 }
 
 void TitleScene::Initialize() {

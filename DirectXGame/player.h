@@ -13,19 +13,17 @@ public:
 
 	void Initialize(KamataEngine::Model* playerModel, KamataEngine::Camera* camera);
 
-	// キー入力
-	void InputMove();
+	
 
-	// 攻撃
-	void Attack();
+	
 
-	// 入場
-	void UpdateEntrance();
-	bool IsEntrance() { return isEntrance_; }
+	bool IsEntrance() const { return isEntrance_; }
+	bool IsDead() const;
+	
 
 	// HP
 	void TakeDamage();
-	bool IsDead();
+	
 
 	void Update();
 	void Draw();
@@ -52,6 +50,15 @@ private:
 
 	// 向き
 	KamataEngine::Vector2 direction_ = {0.0f, 1.0f};
+
+
+	// キー入力
+	void InputMove();
+	// 攻撃
+	void Attack();
+	// 入場
+	void UpdateEntrance();
+	
 
 	// 入場
 	bool isEntrance_ = false;

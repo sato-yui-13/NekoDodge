@@ -8,17 +8,9 @@ GameManager::GameManager() {}
 
 GameManager::~GameManager() {
 
-	delete gameScene_;
-	gameScene_ = nullptr;
-
-	delete gameOver_;
-	gameOver_ = nullptr;
-
-	delete gameClear_;
-	gameClear_ = nullptr;
-
-	delete titleScene_;
-	titleScene_ = nullptr;
+	// 現在のシーンを解放
+	delete currentScene_;
+	currentScene_ = nullptr;
 
 	delete whiteSprite_;
 	whiteSprite_ = nullptr;
@@ -38,7 +30,7 @@ void GameManager::Initialize() {
 	camera_.rotation_.x = 0.2f;
 	camera_.UpdateMatrix();
 
-	// 最初のシーンを生成
+	// 最初のシーン
 	ChangeScene();
 }
 
@@ -49,40 +41,28 @@ void GameManager::ChangeScene() {
 		return;
 	}
 
+	// 前のシーンを解放
+	delete currentScene_;
+	currentScene_ = nullptr;
+
 	switch (scene_) {
 
-	case Scene::kTitle:
+	case SceneType::kTitle:
 
-		delete gameOver_;
-		gameOver_ = nullptr;
-
-		delete gameClear_;
-		gameClear_ = nullptr;
-
-		// カメラを初期位置に戻す
 		camera_.Initialize();
 		camera_.translation_ = {0, 40, -20};
 		camera_.rotation_.x = 0.2f;
 		camera_.UpdateMatrix();
 
-		titleScene_ = new TitleScene();
-		titleScene_->Initialize();
+		currentScene_ = new TitleScene();
+		currentScene_->Initialize();
 
 		break;
 
-	case Scene::kGame:
+	case SceneType::kGame:
 
-		delete titleScene_;
-		titleScene_ = nullptr;
-
-		delete gameOver_;
-		gameOver_ = nullptr;
-
-		delete gameClear_;
-		gameClear_ = nullptr;
-
-		gameScene_ = new GameScene();
-		gameScene_->Initialize();
+		currentScene_ = new GameScene();
+		currentScene_->Initialize();
 
 		gameTimer_ = 0.0f;
 		clearTimer_ = 0.0f;
@@ -90,23 +70,17 @@ void GameManager::ChangeScene() {
 
 		break;
 
-	case Scene::kOver:
+	case SceneType::kOver:
 
-		delete gameScene_;
-		gameScene_ = nullptr;
-
-		gameOver_ = new GameOver();
-		gameOver_->Initialize();
+		currentScene_ = new GameOver();
+		currentScene_->Initialize();
 
 		break;
 
-	case Scene::kClear:
+	case SceneType::kClear:
 
-		delete gameScene_;
-		gameScene_ = nullptr;
-
-		gameClear_ = new GameClear();
-		gameClear_->Initialize();
+		currentScene_ = new GameClear();
+		currentScene_->Initialize();
 
 		break;
 	}
@@ -117,24 +91,29 @@ void GameManager::ChangeScene() {
 // 更新
 void GameManager::Update() {
 
+	if (currentScene_ == nullptr) {
+		return;
+	}
+
+	// 基底クラスのポインタ経由で更新
+	currentScene_->Update();
+
 	switch (scene_) {
 
-	case Scene::kTitle:
+	case SceneType::kTitle: {
 
-		titleScene_->Update();
+		TitleScene* titleScene = dynamic_cast<TitleScene*>(currentScene_);
 
-		// アニメーション終了後ゲームへ
-		if (titleScene_->IsAnimEnd()) {
-			scene_ = Scene::kGame;
+		if (titleScene != nullptr && titleScene->IsAnimEnd()) {
+			scene_ = SceneType::kGame;
 			ChangeScene();
 			return;
 		}
 
 		break;
+	}
 
-	case Scene::kGame:
-
-		gameScene_->Update();
+	case SceneType::kGame: {
 
 		gameTimer_ += 1.0f / 60.0f;
 
@@ -149,35 +128,16 @@ void GameManager::Update() {
 
 		// クリア演出終了
 		if (clearTimer_ >= 1.0f) {
-			scene_ = Scene::kClear;
+			scene_ = SceneType::kClear;
 			ChangeScene();
 			return;
 		}
 
 		// プレイヤー死亡演出終了
-		if (gameScene_->IsExplosionFinished()) {
-			scene_ = Scene::kOver;
-			ChangeScene();
-			return;
-		}
+		GameScene* gameScene = dynamic_cast<GameScene*>(currentScene_);
 
-		break;
-
-	case Scene::kOver: {
-
-		gameOver_->Update();
-
-		int selection = gameOver_->ConfirmSelection();
-
-		if (selection == 0) {
-			// リスタート
-			scene_ = Scene::kGame;
-			ChangeScene();
-			return;
-
-		} else if (selection == 1) {
-			// タイトルへ
-			scene_ = Scene::kTitle;
+		if (gameScene != nullptr && gameScene->IsExplosionFinished()) {
+			scene_ = SceneType::kOver;
 			ChangeScene();
 			return;
 		}
@@ -185,13 +145,36 @@ void GameManager::Update() {
 		break;
 	}
 
-	case Scene::kClear:
+	case SceneType::kOver: {
 
-		gameClear_->Update();
+		GameOver* gameOver = dynamic_cast<GameOver*>(currentScene_);
+
+		if (gameOver != nullptr) {
+
+			int selection = gameOver->ConfirmSelection();
+
+			if (selection == 0) {
+				// リスタート
+				scene_ = SceneType::kGame;
+				ChangeScene();
+				return;
+
+			} else if (selection == 1) {
+				// タイトルへ
+				scene_ = SceneType::kTitle;
+				ChangeScene();
+				return;
+			}
+		}
+
+		break;
+	}
+
+	case SceneType::kClear:
 
 		// SPACEキーでタイトルへ
 		if (Input::GetInstance()->TriggerKey(DIK_SPACE)) {
-			scene_ = Scene::kTitle;
+			scene_ = SceneType::kTitle;
 			ChangeScene();
 		}
 
@@ -202,36 +185,20 @@ void GameManager::Update() {
 // 描画
 void GameManager::Draw() {
 
-	switch (scene_) {
+	if (currentScene_ == nullptr) {
+		return;
+	}
 
-	case Scene::kTitle:
+	// 基底クラスのポインタ経由で描画
+	currentScene_->Draw();
 
-		titleScene_->Draw();
-		break;
+	// 白いフェード
+	if (scene_ == SceneType::kGame && isClearEffect_) {
 
-	case Scene::kGame:
+		whiteSprite_->SetColor({1.0f, 1.0f, 1.0f, clearTimer_});
 
-		gameScene_->Draw();
-
-		// 白いフェード
-		if (isClearEffect_) {
-			whiteSprite_->SetColor({1.0f, 1.0f, 1.0f, clearTimer_});
-
-			Sprite::PreDraw();
-			whiteSprite_->Draw();
-			Sprite::PostDraw();
-		}
-
-		break;
-
-	case Scene::kOver:
-
-		gameOver_->Draw();
-		break;
-
-	case Scene::kClear:
-
-		gameClear_->Draw();
-		break;
+		Sprite::PreDraw();
+		whiteSprite_->Draw();
+		Sprite::PostDraw();
 	}
 }

@@ -1,34 +1,36 @@
 
 #include "Enemy.h"
-#include <Windows.h>
-#include <algorithm>
+#include "FanAttack.h"
+#include "HomingAttack.h"
+#include "RainAttack.h"
+#include "player.h"
+
 #include <cmath>
-#include <string>
 
 using namespace KamataEngine;
 
 Enemy::~Enemy() {
-	for (Bullet* bullet : bullets_) {
-		delete bullet;
-	}
-	bullets_.clear();
+	delete enemyAttack_;
+	enemyAttack_ = nullptr;
 
 	delete bollModel_;
 	bollModel_ = nullptr;
 }
 
+// 初期化
 void Enemy::Initialize(KamataEngine::Model* enemyModel, KamataEngine::Camera* camera, player* player, KamataEngine::Vector3 position, bool isFirstEnemy) {
 
 	player_ = player;
 	camera_ = camera;
 	isFirstEnemy_ = isFirstEnemy;
 
-	// 敵
+	// 敵モデル
 	enemyModel_ = enemyModel;
+
 	enemyWt_.Initialize();
 	enemyWt_.translation_ = position;
 
-	// 方向処理
+	// 入場方向
 	entranceDirection_.x = -position.x;
 	entranceDirection_.y = -position.y;
 
@@ -40,69 +42,62 @@ void Enemy::Initialize(KamataEngine::Model* enemyModel, KamataEngine::Camera* ca
 	}
 
 	enemyWt_.scale_ = {0.5f, 0.5f, 0.5f};
+
 	enemyWt_.TransferMatrix();
 	enemyWt_.UpdateMatrix();
 
+	// 弾モデル
 	bollModel_ = Model::CreateFromOBJ("boll", true);
+
+	// 初期攻撃は追尾
+	SetAttackType(AttackType::Homing);
 }
 
-void Enemy::FireBullet() {
+// 攻撃パターンの切り替え
+void Enemy::SetAttackType(AttackType type) {
 
-	Bullet* bullet = new Bullet();
+	delete enemyAttack_;
+	enemyAttack_ = nullptr;
 
-	float bulletSpeed = isRapidFire_ ? 0.08f : 0.05f;
+	switch (type) {
 
-	Vector3 bulletPosition = enemyWt_.translation_;
+	case AttackType::Homing:
+		enemyAttack_ = new HomingAttack();
+		break;
 
-	bullet->Initialize(bulletPosition, bollModel_, camera_, player_, bulletSpeed, Bullet::MoveType::Homing, Vector2{0.0f, 0.0f});
+	case AttackType::Fan:
+		enemyAttack_ = new FanAttack();
+		break;
 
-	bullets_.push_back(bullet);
-}
-
-void Enemy::FireFanBullet() {
-
-	Vector3 playerPosition = player_->GetPosition();
-
-	float dx = playerPosition.x - enemyWt_.translation_.x;
-	float dy = playerPosition.y - enemyWt_.translation_.y;
-
-	// 長さ
-	float length = std::sqrt(dx * dx + dy * dy);
-
-	if (length > 0.0f) {
-		dx /= length;
-		dy /= length;
+	case AttackType::Rain:
+		enemyAttack_ = new RainAttack();
+		break;
 	}
 
-	// 角度
-	float angle = std::atan2(dy, dx);
-
-	// 15度ずつ
-	for (int i = 0; i < 5; i++) {
-
-		float offset = (i - 2) * 15.0f * 3.14159265f / 180.0f;
-
-		float bulletAngle = angle + offset;
-
-		Vector2 direction;
-		direction.x = std::cos(bulletAngle);
-		direction.y = std::sin(bulletAngle);
-
-		Bullet* bullet = new Bullet();
-
-		Vector3 bulletPosition = enemyWt_.translation_;
-
-		bullet->Initialize(bulletPosition, bollModel_, camera_, player_, 0.08f, Bullet::MoveType::Straight, direction);
-
-		bullets_.push_back(bullet);
+	if (enemyAttack_ != nullptr) {
+		enemyAttack_->Initialize(&enemyWt_, bollModel_, camera_, player_);
 	}
 }
 
+// 最大発射数の設定
+void Enemy::SetMaxShotCount(int count) {
+	if (enemyAttack_ != nullptr) {
+		enemyAttack_->SetMaxShotCount(count);
+	}
+}
+
+// 高速発射の設定
+void Enemy::SetRapidFire(bool isRapid) {
+	if (enemyAttack_ != nullptr) {
+		enemyAttack_->SetRapidFire(isRapid);
+	}
+}
+
+// 入場処理
 void Enemy::UpdateEntrance() {
 
 	if (isFirstEnemy_) {
 
-		// 1体目の入場処理
 		enemyWt_.translation_.x += speed_;
 
 		if (enemyWt_.translation_.x > -2.0f) {
@@ -112,7 +107,6 @@ void Enemy::UpdateEntrance() {
 
 	} else {
 
-		// 2体目以降の入場処理
 		enemyWt_.translation_.x += entranceDirection_.x * speed_;
 		enemyWt_.translation_.y += entranceDirection_.y * speed_;
 
@@ -129,26 +123,10 @@ void Enemy::UpdateEntrance() {
 // 敵の移動
 void Enemy::Move() {}
 
-void Enemy::FireRainBullet() {
-
-	Vector2 direction = {0.0f, -1.0f};
-
-	Vector3 bulletPosition = {-8.0f, 5.0f, 0.0f};
-
-	for (int i = 0; i < 10; i++) {
-
-		bulletPosition.x = -8.0f + 1.5f * i;
-
-		Bullet* bullet = new Bullet();
-
-		bullet->Initialize(bulletPosition, bollModel_, camera_, player_, 0.08f, Bullet::MoveType::Straight, direction);
-
-		bullets_.push_back(bullet);
-	}
-}
-
+// ダメージ
 void Enemy::TakeDamage() { isDead_ = true; }
 
+// プレイヤー弾との当たり判定
 void Enemy::CheckCollision(PlayerBullet* playerBullet) {
 
 	KamataEngine::Vector3 enemyPosition = enemyWt_.translation_;
@@ -158,92 +136,33 @@ void Enemy::CheckCollision(PlayerBullet* playerBullet) {
 	float diffY = enemyPosition.y - bulletPosition.y;
 	float diffZ = enemyPosition.z - bulletPosition.z;
 
-	float distance = std::sqrt(diffX * diffX + diffY * diffY + diffZ * diffZ);
+	float distance = sqrtf(diffX * diffX + diffY * diffY + diffZ * diffZ);
 
 	if (distance <= 1.0f) {
 		isDead_ = true;
 	}
 }
 
+// 更新
 void Enemy::Update() {
 
 	Move();
 
-	attackTimer_ += 1.0f / 60.0f;
-
-	if (attackType_ == AttackType::Homing) {
-
-		int maxShots = isRapidFire_ ? 5 : maxShotCount_;
-
-		float attackInterval = isRapidFire_ ? 0.1f : 0.3f;
-
-		if (isResting_) {
-
-			if (attackTimer_ >= 1.0f) {
-				isResting_ = false;
-				shotCount_ = 0;
-				attackTimer_ = 0.0f;
-			}
-
-		} else {
-
-			if (shotCount_ < maxShots && attackTimer_ >= attackInterval) {
-				FireBullet();
-				shotCount_++;
-				attackTimer_ = 0.0f;
-			}
-
-			if (shotCount_ >= maxShots) {
-				isResting_ = true;
-				attackTimer_ = 0.0f;
-			}
-		}
-
-	} else if (attackType_ == AttackType::Fan) {
-
-		fanAttackTimer_ += 1.0f / 60.0f;
-
-		if (fanAttackTimer_ > 1.0f) {
-			FireFanBullet();
-			fanAttackTimer_ = 0.0f;
-		}
-
-	} else if (attackType_ == AttackType::Rain) {
-
-		rainAttackTimer_ += 1.0f / 60.0f;
-
-		if (!isRainFired_ && rainAttackTimer_ > 1.0f) {
-			FireRainBullet();
-			isRainFired_ = true;
-			rainAttackTimer_ = 0.0f;
-		}
+	// 攻撃処理
+	if (enemyAttack_ != nullptr) {
+		enemyAttack_->Update();
 	}
-
-	for (Bullet* bullet : bullets_) {
-		bullet->Update();
-	}
-
-	bullets_.erase(
-	    std::remove_if(
-	        bullets_.begin(), bullets_.end(),
-	        [](Bullet* bullet) {
-		        if (bullet->IsHit()) {
-			        delete bullet;
-			        return true;
-		        }
-
-		        return false;
-	        }),
-	    bullets_.end());
 
 	enemyWt_.UpdateMatrix();
 }
 
+// 描画
 void Enemy::Draw() {
 
 	enemyModel_->Draw(enemyWt_, *camera_);
 
-	for (Bullet* bullet : bullets_) {
-		bullet->Draw();
+	// 攻撃クラスの弾を描画
+	if (enemyAttack_ != nullptr) {
+		enemyAttack_->DrawBullets();
 	}
 }

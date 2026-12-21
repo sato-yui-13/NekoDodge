@@ -7,7 +7,7 @@ class PlayerBullet {
 		void Initialize(KamataEngine::Model* playerBollModel, KamataEngine::Camera* camera, KamataEngine::Vector2 direction, KamataEngine::Vector3 position);
 
 		//位置取得
-		KamataEngine::Vector3 GetPosition();
+	    KamataEngine::Vector3 GetPosition() const;
 
 		void Update();
 

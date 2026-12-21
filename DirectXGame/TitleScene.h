@@ -3,22 +3,17 @@
 #include "title.h"
 #include "changeScene.h"
 #include "BackScreen.h"
+#include "Scene.h"
+
 // ゲームシーン
-class TitleScene {
+class TitleScene : public Scene {
 public:
 	TitleScene();
-	~TitleScene();
+	~TitleScene() override;
 	
-	// 初期化
-	void Initialize();
-
-	
-
-	// 更新
-	void Update();
-
-	// 描画
-	void Draw();
+	void Initialize() override;
+	void Update() override;
+	void Draw() override;
 
 	// 終わりの判定
 	bool IsAnimEnd() const { return changeScene_->IsAnimEnd(); }
