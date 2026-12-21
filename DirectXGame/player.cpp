@@ -79,25 +79,55 @@ void player::InputMove() {
 	}
 }
 
+void player::UpdateAim() {
+	auto* input = Input::GetInstance();
+	const Vector2& mousePosition = input->GetMousePosition();
+
+	float halfHeight = 10.0f * std::tan(camera_->fovAngleY / 2.0f);
+	float halfWidth = halfHeight * camera_->aspectRatio;
+
+	// 座標変換
+	float worldX = mousePosition.x / 1280.0f * (2 * halfWidth) - halfWidth;
+	float worldY = halfHeight - mousePosition.y / 720.0f * (2 * halfHeight);
+
+	// 距離
+	float dx = worldX - playerWt_.translation_.x;
+	float dy = worldY - playerWt_.translation_.y;
+
+	// 正規化
+	float length = std::sqrt(dx * dx + dy * dy);
+
+	// 方向の更新
+	if (length > 0.0f) {
+		direction_.x = dx / length;
+		direction_.y = dy / length;
+	}
+
+	// 機体の回転
+	float angle = std::atan2(direction_.y, direction_.x);
+
+	// Y軸プラスを正面にするための補正
+	playerWt_.rotation_.z = angle - 3.14159265f / 2.0f;
+
+	
+	
+}
+
 void player::Attack() {
-	if (Input::GetInstance()->TriggerKey(DIK_SPACE)) {
 
-		float directionX = targetPosition_.x - playerWt_.translation_.x;
-		float directionY = targetPosition_.y - playerWt_.translation_.y;
+	auto* input = Input::GetInstance();
 
-		float length = sqrt(directionX * directionX + directionY * directionY);
-		directionX = directionX / length;
-		directionY = directionY / length;
-		Vector2 direction = {directionX, directionY};
+	if (input->IsTriggerMouse(0)) {
 
+		// マウス方向を取得
+		Vector2 direction = direction_;
+
+		// 弾を生成
 		PlayerBullet* PlayerBullet_ = new PlayerBullet();
-		PlayerBullet_->Initialize(playerBulletModel_, camera_, direction, playerWt_.translation_);
-		playerBullets_.push_back(PlayerBullet_);
 
-		if (length > 0.0f) {
-			directionX = directionX / length;
-			directionY = directionY / length;
-		}
+		PlayerBullet_->Initialize(playerBulletModel_, camera_, direction, playerWt_.translation_);
+
+		playerBullets_.push_back(PlayerBullet_);
 	}
 }
 
@@ -158,6 +188,9 @@ void player::TakeDamage() {
 bool player::IsDead() const { return hp_ <= 0; }
 void player::SetTargetPosition(KamataEngine::Vector3 position) { targetPosition_ = position; }
 void player::Update() {
+
+	
+
 	// 被弾時の点滅
 	if (damageTimer_ > 0.0f) {
 
@@ -189,6 +222,8 @@ void player::Update() {
 
 		// キー入力
 		InputMove();
+
+		UpdateAim();
 		Attack();
 		// CheckTutorialInput();
 	}

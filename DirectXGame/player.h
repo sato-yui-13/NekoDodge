@@ -13,18 +13,12 @@ public:
 
 	void Initialize(KamataEngine::Model* playerModel, KamataEngine::Camera* camera);
 
-	
-
-	
-
 	bool IsEntrance() const { return isEntrance_; }
 	bool IsDead() const;
 	
-
 	// HP
 	void TakeDamage();
 	
-
 	void Update();
 	void Draw();
 
@@ -54,6 +48,10 @@ private:
 
 	// キー入力
 	void InputMove();
+
+	//マウス
+	void UpdateAim();
+
 	// 攻撃
 	void Attack();
 	// 入場
