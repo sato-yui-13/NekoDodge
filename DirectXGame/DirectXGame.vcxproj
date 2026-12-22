@@ -163,7 +163,6 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Attack.cpp" />
     <ClCompile Include="BackScreen.cpp" />
     <ClCompile Include="Bullet.cpp" />
     <ClCompile Include="changeScene.cpp" />
@@ -284,7 +283,6 @@
     <None Include="Resources\shaders\Sprite.hlsli" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Attack.h" />
     <ClInclude Include="BackScreen.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="changeScene.h" />

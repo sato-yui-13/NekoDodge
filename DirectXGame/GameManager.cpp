@@ -55,14 +55,11 @@ void GameManager::ChangeScene() {
 		camera_.UpdateMatrix();
 
 		currentScene_ = new TitleScene();
-		currentScene_->Initialize();
-
 		break;
 
 	case SceneType::kGame:
 
 		currentScene_ = new GameScene();
-		currentScene_->Initialize();
 
 		gameTimer_ = 0.0f;
 		clearTimer_ = 0.0f;
@@ -73,16 +70,17 @@ void GameManager::ChangeScene() {
 	case SceneType::kOver:
 
 		currentScene_ = new GameOver();
-		currentScene_->Initialize();
-
 		break;
 
 	case SceneType::kClear:
 
 		currentScene_ = new GameClear();
-		currentScene_->Initialize();
-
 		break;
+	}
+
+	// 基底クラスのポインタ経由で初期化
+	if (currentScene_ != nullptr) {
+		currentScene_->Initialize();
 	}
 
 	oldScene_ = scene_;
