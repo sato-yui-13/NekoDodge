@@ -77,63 +77,33 @@ bool GameScene::IsExplosionFinished() const { return isPlayerDead_ && particles_
 
 void GameScene::CreateEnemy() {
 
-	// 8方向
-	Vector3 spawnPositions[8] = {
-	    {-5.0f, 5.0f,  0.0f},
-        {10.0f, 0.0f,  0.0f},
-        {0.0f,  5.0f,  0.0f},
-        {0.0f,  -1.0f, 0.0f},
-        {-5.0f, 1.0f,  0.0f},
-        {5.0f,  1.0f,  0.0f},
-        {-5.0f, -1.0f, 0.0f},
-        {5.0f,  -1.0f, 0.0f}
-    };
+	Enemy* enemy = new Enemy();
 
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> dist(0, 7);
+	Vector3 position = {0.0f, 6.0f, 0.0f};
 
-	for (int i = 0; i < enemiesPerWave_; i++) {
+	enemy->Initialize(enemyModel_, camera_, player_, position, false);
 
-		int randomIndex = dist(gen);
-
-		Enemy* enemy = new Enemy();
-
-		Vector3 position;
-
-		if (enemySpawnCount_ == 0) {
-			position = {-14.0f, 0.0f, 0.0f};
-		} else {
-			position = spawnPositions[randomIndex];
-		}
-
-		enemy->Initialize(enemyModel_, camera_, player_, position, enemySpawnCount_ == 0);
-
-		if (enemySpawnCount_ == 0) {
-			enemy->SetMaxShotCount(1);
-
-		} else if (enemySpawnCount_ == 1) {
-			enemy->SetMaxShotCount(3);
-
-		} else if (enemySpawnCount_ == 2) {
-			enemy->SetRapidFire(true);
-
-		} else if (enemySpawnCount_ == 3) {
-			enemy->SetAttackType(Enemy::AttackType::Fan);
-
-		} else if (enemySpawnCount_ == 4) {
-			enemy->SetAttackType(Enemy::AttackType::Rain);
-		}
-
-		enemySpawnCount_++;
-
-		enemies_.push_back(enemy);
-	}
+	enemies_.push_back(enemy);
 }
 
 void GameScene::Update() {
 
 	gameTimer_ += 1.0f / 60.0f;
+
+	//現在いる敵の数
+	int enemyCount_ = static_cast<int>(enemies_.size());
+	//敵の個数制限
+	if (enemyCount_ < maxEnemyCount_) {
+		spawnTimer_ += 1.0f / 60.0f;
+		//3秒に一回敵が出る
+		if (spawnTimer_ >= spawnInterval_) {
+			spawnTimer_ = 0.0f;
+			CreateEnemy();
+		}
+	}
+
+
+
 
 	float minDistance = FLT_MAX;
 	Enemy* nearestEnemy = nullptr;

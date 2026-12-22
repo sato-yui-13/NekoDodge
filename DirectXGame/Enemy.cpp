@@ -49,6 +49,16 @@ void Enemy::Initialize(KamataEngine::Model* enemyModel, KamataEngine::Camera* ca
 	// 弾モデル
 	bollModel_ = Model::CreateFromOBJ("boll", true);
 
+	// 敵の移動
+	moveDirection_.x = 0.0f;
+	moveDirection_.y = -1.0f;
+
+	length = sqrtf(moveDirection_.x * moveDirection_.x + moveDirection_.y * moveDirection_.y);
+
+	if (length > 0.0f) {
+		moveDirection_.x /= length;
+		moveDirection_.y /= length;
+	}
 	// 初期攻撃は追尾
 	SetAttackType(AttackType::Homing);
 }
@@ -121,7 +131,14 @@ void Enemy::UpdateEntrance() {
 }
 
 // 敵の移動
-void Enemy::Move() {}
+void Enemy::Move() {
+
+	swayTime_ += 1.0f / 60.0f;
+	
+
+	enemyWt_.translation_.x += sinf(swayTime_ * 2.0f) * 0.02f;
+	enemyWt_.translation_.y += moveDirection_.y * moveSpeed_;
+}
 
 // ダメージ
 void Enemy::TakeDamage() { isDead_ = true; }

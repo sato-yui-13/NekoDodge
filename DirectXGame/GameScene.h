@@ -66,4 +66,15 @@ private:
 
 	// ゲーム時間
 	float gameTimer_ = 0.0f;
+
+	//***********  種  ************
+	//==== 出現 ===
+	//最大個数
+	int maxEnemyCount_ = 10;
+	//次の出現時間
+	float spawnTimer_ = 0.0f;
+	//出現感覚
+	float spawnInterval_ = 3.0f;
+	
+
 };

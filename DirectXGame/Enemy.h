@@ -75,4 +75,10 @@ private:
 
 	// 死亡フラグ
 	bool isDead_ = false;
+
+	// 自由移動--ふらふら--
+	KamataEngine::Vector2 moveDirection_;
+	float moveTimer_ = 0.0f;
+	float moveSpeed_ = 0.025f;
+	float swayTime_ = 0.0f;
 };
