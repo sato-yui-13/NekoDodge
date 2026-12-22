@@ -180,10 +180,18 @@ void player::UpdateEntrance() {
 #pragma endregion
 
 void player::TakeDamage() {
+
+	
+
+	if (invincibleTimer_ > 0.0f) {
+		return;
+	}
+	
 	hp_--;
 	damageTimer_ = 1.0f;
 	blinkTimer_ = 0.0f;
 	isVisible_ = true;
+	invincibleTimer_ = 5.0f;
 }
 bool player::IsDead() const { return hp_ <= 0; }
 void player::SetTargetPosition(KamataEngine::Vector3 position) { targetPosition_ = position; }
@@ -212,7 +220,9 @@ void player::Update() {
 	}
 
 
-
+	if (invincibleTimer_ > 0.0f) {
+		invincibleTimer_ -= 1.0f / 60.0f;
+	}
 
 
 	if (isEntrance_) {

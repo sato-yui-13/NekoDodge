@@ -12,9 +12,16 @@ void RainAttack::Update() {
 
 		KamataEngine::Vector3 bulletPosition = {-8.0f, 5.0f, 0.0f};
 
+		enemyWt_->translation_.x;
+		enemyWt_->translation_.y;
+		enemyWt_->translation_.z;
+
 		for (int i = 0; i < 10; i++) {
 
-			bulletPosition.x = -8.0f + 1.5f * i;
+			bulletPosition.x = enemyWt_->translation_.x + (i - 4.5f) * 1.5f;
+		
+			bulletPosition.y = enemyWt_->translation_.y;
+
 
 			FireStraightBullet(bulletPosition, 0.08f, direction);
 		}
