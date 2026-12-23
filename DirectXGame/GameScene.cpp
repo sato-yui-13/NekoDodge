@@ -79,7 +79,32 @@ void GameScene::CreateEnemy() {
 
 	Enemy* enemy = new Enemy();
 
+	// 場所
 	Vector3 position = {0.0f, 6.0f, 0.0f};
+
+	// 横幅
+	float enemyMargin = 0.5f;
+	// 画面の縦と横
+	float halfHeight = 10.0f * std::tan(camera_->fovAngleY / 2.0f);
+	float halfWidth = halfHeight * camera_->aspectRatio;
+	// 左端　敵の機体見切れ防止
+	float leftLimit = -halfWidth + enemyMargin;
+	// 右端　敵の機体見切れ防止
+	float rightLimit = halfWidth - enemyMargin;
+
+	// ランダムのエンジン
+	std::random_device rd;
+	std::mt19937 gen(rd());
+	// 範囲の指定
+	std::uniform_real_distribution<float> dist(leftLimit, rightLimit);
+
+	// 乱数の取得_X
+	float randomX = dist(gen);
+	// 敵のXの値が決まる
+	position.x = randomX;
+
+	// 敵のｙの出現場所
+	position.y = halfHeight + 1.0f;
 
 	enemy->Initialize(enemyModel_, camera_, player_, position, false);
 
@@ -90,20 +115,17 @@ void GameScene::Update() {
 
 	gameTimer_ += 1.0f / 60.0f;
 
-	//現在いる敵の数
+	// 現在いる敵の数
 	int enemyCount_ = static_cast<int>(enemies_.size());
-	//敵の個数制限
+	// 敵の個数制限
 	if (enemyCount_ < maxEnemyCount_) {
 		spawnTimer_ += 1.0f / 60.0f;
-		//3秒に一回敵が出る
+		// 3秒に一回敵が出る
 		if (spawnTimer_ >= spawnInterval_) {
 			spawnTimer_ = 0.0f;
 			CreateEnemy();
 		}
 	}
-
-
-
 
 	float minDistance = FLT_MAX;
 	Enemy* nearestEnemy = nullptr;
