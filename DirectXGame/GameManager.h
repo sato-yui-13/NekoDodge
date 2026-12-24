@@ -8,8 +8,6 @@
 #include "Scene.h"
 #include "TitleScene.h"
 
-// シーンの種類
-enum class SceneType { kTitle, kGame, kOver, kClear };
 
 class GameManager {
 public:

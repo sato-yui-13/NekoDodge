@@ -27,6 +27,8 @@ public:
 	// 演出終了判定
 	bool IsExplosionFinished() const;
 
+	SceneType DecideNextScene() override;
+
 	// 更新
 	void Update() override;
 
@@ -66,6 +68,15 @@ private:
 
 	// ゲーム時間
 	float gameTimer_ = 0.0f;
+
+	// クリア演出の設定
+	static constexpr float kClearStartTime = 40.0f;
+	static constexpr float kClearFadeDuration = 1.0f;
+
+	// クリア演出
+	float clearTimer_ = 0.0f;
+	KamataEngine::Sprite* whiteSprite_ = nullptr;
+
 
 	//***********  種  ************
 	//==== 出現 ===

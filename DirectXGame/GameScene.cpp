@@ -41,6 +41,9 @@ GameScene::~GameScene() {
 
 	delete particleModel_;
 	particleModel_ = nullptr;
+
+	delete whiteSprite_;
+	whiteSprite_ = nullptr;
 }
 
 void GameScene::Initialize() {
@@ -69,11 +72,34 @@ void GameScene::Initialize() {
 
 	// パーティクル
 	particleModel_ = Model::CreateFromOBJ("boll", true);
+
+
+	// 白フェード
+	uint32_t whiteTextureHandle = TextureManager::Load("white1x1.png");
+
+	whiteSprite_ = Sprite::Create(whiteTextureHandle, {0, 0});
+	whiteSprite_->SetSize({1280.0f, 720.0f});
+
 }
 
 bool GameScene::IsPlayerDead() const { return isPlayerDead_; }
 
 bool GameScene::IsExplosionFinished() const { return isPlayerDead_ && particles_.empty(); }
+
+SceneType GameScene::DecideNextScene() {
+
+	// クリア演出終了
+	if (clearTimer_ >= kClearFadeDuration) {
+		return SceneType::kClear;
+	}
+
+	// 死亡演出終了
+	if (IsExplosionFinished()) {
+		return SceneType::kOver;
+	}
+
+	return SceneType::kGame;
+}
 
 void GameScene::CreateEnemy() {
 
@@ -243,6 +269,11 @@ void GameScene::Update() {
 	}
 
 	player_->Update();
+
+	// クリア演出の更新
+	if (gameTimer_ >= kClearStartTime) {
+		clearTimer_ += 1.0f / 60.0f;
+	}
 }
 
 void GameScene::Draw() {
@@ -264,4 +295,17 @@ void GameScene::Draw() {
 	}
 
 	Model::PostDraw();
+
+
+	// 白フェード描画
+	if (gameTimer_ >= kClearStartTime) {
+
+		float alpha = std::clamp(clearTimer_ / kClearFadeDuration, 0.0f, 1.0f);
+
+		whiteSprite_->SetColor({1.0f, 1.0f, 1.0f, alpha});
+
+		Sprite::PreDraw();
+		whiteSprite_->Draw();
+		Sprite::PostDraw();
+	}
 }
