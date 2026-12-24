@@ -87,6 +87,15 @@ void TitleScene::Update() {
 	title_->Update();
 }
 
+SceneType TitleScene::DecideNextScene() {
+
+	if (IsAnimEnd()) {
+		return SceneType::kGame;
+	}
+
+	return SceneType::kTitle;
+}
+
 void TitleScene::Draw() {
 
 	// 3Dタイトル
@@ -105,3 +114,4 @@ void TitleScene::Draw() {
 
 	Model::PostDraw();
 }
+

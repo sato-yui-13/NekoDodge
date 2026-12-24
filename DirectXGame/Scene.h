@@ -1,8 +1,10 @@
 #pragma once
 
+// シーンの種類
+enum class SceneType { kTitle, kGame, kOver, kClear };
+
 class Scene {
 public:
-	// 仮想デストラクタ
 	virtual ~Scene() = default;
 
 	// 初期化
@@ -13,4 +15,7 @@ public:
 
 	// 描画
 	virtual void Draw() = 0;
+
+	// 次のシーンを判断
+	virtual SceneType DecideNextScene() = 0;
 };

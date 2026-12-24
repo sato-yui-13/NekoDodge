@@ -17,6 +17,9 @@ public:
 
 	// 終わりの判定
 	bool IsAnimEnd() const { return changeScene_->IsAnimEnd(); }
+	
+	// 次のシーンを判断
+	SceneType DecideNextScene() override;
 
 private:
 	

@@ -156,7 +156,8 @@ void Enemy::CheckCollision(PlayerBullet* playerBullet) {
 	float distance = sqrtf(diffX * diffX + diffY * diffY + diffZ * diffZ);
 
 	if (distance <= 1.0f) {
-		isDead_ = true;
+		playerBullet->SetDead();
+		//isDead_ = true;
 	}
 }
 
