@@ -1,8 +1,10 @@
-
 #pragma once
+
 #include "EnemyAttack.h"
+#include "EnemyState.h"
 #include "KamataEngine.h"
 #include "PlayerBullet.h"
+#include <memory>
 
 class player;
 
@@ -24,20 +26,17 @@ public:
 
 	void SetAttackType(AttackType type);
 
+	// 初期化
 	void Initialize(KamataEngine::Model* enemyModel, KamataEngine::Camera* camera, player* player, KamataEngine::Vector3 position, bool isFirstEnemy);
 
-	// 入場
-	void UpdateEntrance();
-	bool IsEntranceFinished() const { return isEntranceFinished_; }
-
 	// 更新・描画
-	void Move();
 	void Update();
 	void Draw();
 
-	// 死亡
-	bool IsDead() const { return isDead_; }
+	// 死亡判定
+	bool IsDead() const { return stateType_ == EnemyStateType::kDead; }
 
+	// ダメージ
 	void TakeDamage();
 
 	// 当たり判定
@@ -51,7 +50,27 @@ public:
 	void SetRapidFire(bool isRapid);
 
 private:
-	// 攻撃の管理（ポリモーフィズム）
+	// 状態クラスへのアクセス許可
+	friend class EnemyEntranceState;
+	friend class EnemyActiveState;
+
+	//========== 状態管理 ==========
+
+	std::unique_ptr<EnemyState> currentState_;
+
+	EnemyStateType stateType_ = EnemyStateType::kEntrance;
+
+	void ChangeState(EnemyStateType nextState);
+
+	// 状態ごとの処理
+	bool UpdateEntrance();
+	void UpdateActive();
+
+	// 移動
+	void Move();
+
+	//========== 攻撃管理 ==========
+
 	EnemyAttack* enemyAttack_ = nullptr;
 
 	// カメラ
@@ -67,16 +86,14 @@ private:
 	// 敵の位置
 	KamataEngine::WorldTransform enemyWt_;
 
-	// 入場
-	bool isEntranceFinished_ = false;
+	//========== 入場 ==========
+
 	float speed_ = 0.05f;
 	KamataEngine::Vector2 entranceDirection_;
 	bool isFirstEnemy_ = false;
 
-	// 死亡フラグ
-	bool isDead_ = false;
+	//========== 自由移動 ==========
 
-	// 自由移動--ふらふら--
 	KamataEngine::Vector2 moveDirection_;
 	float moveTimer_ = 0.0f;
 	float moveSpeed_ = 0.025f;

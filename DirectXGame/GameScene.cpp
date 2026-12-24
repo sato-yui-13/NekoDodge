@@ -207,12 +207,7 @@ void GameScene::Update() {
 	for (Enemy* enemy : enemies_) {
 
 		if (isEnemyEntranceStarted_) {
-
-			if (!enemy->IsEntranceFinished()) {
-				enemy->UpdateEntrance();
-			} else {
-				enemy->Update();
-			}
+			enemy->Update();
 		}
 	}
 

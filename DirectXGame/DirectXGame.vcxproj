@@ -169,6 +169,7 @@
     <ClCompile Include="Collision.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="EnemyAttack.cpp" />
+    <ClCompile Include="EnemyState.cpp" />
     <ClCompile Include="FanAttack.cpp" />
     <ClCompile Include="GameClear.cpp" />
     <ClCompile Include="GameManager.cpp" />
@@ -289,6 +290,7 @@
     <ClInclude Include="Collision.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="EnemyAttack.h" />
+    <ClInclude Include="EnemyState.h" />
     <ClInclude Include="FanAttack.h" />
     <ClInclude Include="GameClear.h" />
     <ClInclude Include="GameManager.h" />
