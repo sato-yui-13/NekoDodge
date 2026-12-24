@@ -12,6 +12,15 @@ void GameClear::Initialize() {
 	sprite_ = Sprite::Create(textureHandle_, {0, 0});
 }
 
+SceneType GameClear::DecideNextScene() {
+
+	if (Input::GetInstance()->TriggerKey(DIK_SPACE)) {
+		return SceneType::kTitle;
+	}
+
+	return SceneType::kClear;
+}
+
 void GameClear::Update() {}
 
 void GameClear::Draw() {

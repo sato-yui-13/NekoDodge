@@ -59,6 +59,23 @@ void GameOver::Initialize() {
 	camera_->UpdateMatrix();
 }
 
+SceneType GameOver::DecideNextScene() {
+
+	int selection = ConfirmSelection();
+
+	// リスタート
+	if (selection == 0) {
+		return SceneType::kGame;
+	}
+
+	// タイトルへ戻る
+	if (selection == 1) {
+		return SceneType::kTitle;
+	}
+
+	return SceneType::kOver;
+}
+
 void GameOver::SelectMenu() {
 
 	// W または ↑ → selectIndex_ を 0 にする

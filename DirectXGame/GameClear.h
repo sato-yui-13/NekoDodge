@@ -10,6 +10,7 @@ public:
 	// 初期化
 	void Initialize() override;
 
+	SceneType DecideNextScene() override;
 	// 更新
 	void Update() override;
 

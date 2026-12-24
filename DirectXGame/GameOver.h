@@ -11,6 +11,7 @@ public:
 	void Initialize() override;
 
 	
+	SceneType DecideNextScene() override;
 
 	//決定
 	int ConfirmSelection();
